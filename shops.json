@@ -1,0 +1,7 @@
+[
+  { "name": "Kairyu", "domain": "kairyu.fr", "pokemonByDefault": true, "queries": ["scelle", "artset"] },
+  { "name": "Hikaru", "domain": "hikarudistribution.com" },
+  { "name": "KiraCartes", "domain": "kiracartes.com" },
+  { "name": "Vcollect", "domain": "vcollect.fr" },
+  { "name": "NewAsia", "domain": "newasiatcg.fr" }
+]

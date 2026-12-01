@@ -1,0 +1,20 @@
+# Installé par deploy/setup.sh.
+[Unit]
+Description=PokeShopBot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pokeshop
+WorkingDirectory=/opt/pokeshopbot
+ExecStart=/usr/bin/node --env-file=.env src/index.js
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/pokeshopbot/data
+
+[Install]
+WantedBy=multi-user.target
