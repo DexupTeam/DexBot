@@ -4,6 +4,11 @@
 //   --test-ping  envoie un message de test sur Discord
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { createClient, sleep } from './ucp.js';
+import { createWeb } from './web.js';
+import * as prestashop from './sites/prestashop.js';
+import * as pokemartin from './sites/pokemartin.js';
+import * as joueclub from './sites/joueclub.js';
+import * as leclerc from './sites/leclerc.js';
 import { isWanted, language } from './filter.js';
 import { detect } from './detect.js';
 import { mention, post, sendAlerts } from './discord.js';
@@ -18,6 +23,9 @@ const webhook = process.env.DISCORD_WEBHOOK_URL;
 const target = process.env.DISCORD_MENTION || 'here';
 const intervalMs = Math.max(Number(process.env.INTERVAL_MINUTES) || 5, 2) * 60_000;
 const profile = process.env.UCP_AGENT_PROFILE || 'https://shopify.dev/ucp/agent-profiles/examples/2026-04-08/valid-with-capabilities.json';
+
+// Boutiques sans interface catalogue Shopify : lecture de leurs pages publiques.
+const SITES = { prestashop, pokemartin, joueclub, leclerc };
 
 const log = (...args) => console.log(new Date().toISOString(), ...args);
 
@@ -46,21 +54,30 @@ async function writeState(state) {
 
 const failures = new Map();
 
-async function checkShop(client, state, shop) {
+async function checkShop({ client, web }, state, shop) {
   const { name, domain } = shop;
   const previous = state.shops[domain];
   const started = Date.now();
-  const before = client.requests(domain);
-  const found = await client.search(domain, { queries: shop.queries, full: !previous });
-  if (!found.size) throw new Error('catalogue vide');
-
-  // Un produit qui était en stock et n'apparaît plus est revérifié : épuisé, ou
-  // simplement oublié par la recherche.
-  const missing = Object.entries(previous?.products ?? {})
-    .filter(([id, p]) => !found.has(id) && Object.values(p.variants).some((v) => v.available))
-    .map(([id]) => id);
-  const again = missing.length ? await client.lookup(domain, missing) : new Map();
-  const gone = missing.filter((id) => !again.has(id));
+  const site = SITES[shop.type];
+  const count = () => (site ? web.requests(domain) : client.requests(domain));
+  const before = count();
+  let found, again = new Map(), gone;
+  if (site) {
+    // La lecture couvre toute la liste : un produit disparu n'est plus en vente.
+    found = await site.read(web, shop);
+    if (!found.size) throw new Error('catalogue vide');
+    gone = Object.keys(previous?.products ?? {}).filter((id) => !found.has(id));
+  } else {
+    found = await client.search(domain, { queries: shop.queries, pageSize: shop.pageSize, full: !previous });
+    if (!found.size) throw new Error('catalogue vide');
+    // Un produit qui était en stock et n'apparaît plus est revérifié : épuisé, ou
+    // simplement oublié par la recherche.
+    const missing = Object.entries(previous?.products ?? {})
+      .filter(([id, p]) => !found.has(id) && Object.values(p.variants).some((v) => v.available))
+      .map(([id]) => id);
+    again = missing.length ? await client.lookup(domain, missing) : new Map();
+    gone = missing.filter((id) => !again.has(id));
+  }
   const products = [...found.values(), ...again.values()].filter((p) => isWanted(p, shop));
   const inStock = products.filter((p) => p.variants.some((v) => v.available));
 
@@ -75,13 +92,13 @@ async function checkShop(client, state, shop) {
   if (result.alerts.length) await sendAlerts(webhook, target, name, result.alerts);
   state.shops[domain] = result.state;
   await saveState(state);
-  log(`${name} : ${products.length} suivis, ${inStock.length} en stock, ${result.alerts.length} alerte(s)${previous ? '' : ' (premier passage, mémorisation)'}, ${client.requests(domain) - before} requêtes en ${Math.round((Date.now() - started) / 1000)} s`);
+  log(`${name} : ${products.length} suivis, ${inStock.length} en stock, ${result.alerts.length} alerte(s)${previous ? '' : ' (premier passage, mémorisation)'}, ${count() - before} requêtes en ${Math.round((Date.now() - started) / 1000)} s`);
 }
 
 // Renvoie false si la boutique a échoué.
-async function attempt(client, state, shop) {
+async function attempt(clients, state, shop) {
   try {
-    await checkShop(client, state, shop);
+    await checkShop(clients, state, shop);
     failures.delete(shop.domain);
     return true;
   } catch (e) {
@@ -96,11 +113,12 @@ async function attempt(client, state, shop) {
 }
 
 // Chaque boutique a sa propre boucle : une boutique lente ne retarde pas les autres.
-async function watch(client, state, shop) {
+async function watch(clients, state, shop) {
+  const every = shop.intervalMinutes ? Math.max(shop.intervalMinutes, 2) * 60_000 : intervalMs;
   for (;;) {
     const started = Date.now();
-    await attempt(client, state, shop);
-    await sleep(Math.max(intervalMs - (Date.now() - started), 60_000));
+    await attempt(clients, state, shop);
+    await sleep(Math.max(every - (Date.now() - started), 60_000));
   }
 }
 
@@ -114,15 +132,16 @@ async function main() {
     log('Message de test envoyé');
     return;
   }
-  const shops = JSON.parse(await readFile(new URL('shops.json', ROOT), 'utf8'));
-  const client = createClient({ profile });
+  // « disabled » garde la boutique dans la liste, avec la raison, sans la lire.
+  const shops = JSON.parse(await readFile(new URL('shops.json', ROOT), 'utf8')).filter((s) => !s.disabled);
+  const clients = { client: createClient({ profile }), web: createWeb() };
   const state = await loadState();
   if (flags.has('--once') || dryRun) {
-    const results = await Promise.all(shops.map((shop) => attempt(client, state, shop)));
+    const results = await Promise.all(shops.map((shop) => attempt(clients, state, shop)));
     if (results.includes(false)) process.exitCode = 1;
     return;
   }
-  await Promise.all(shops.map((shop) => watch(client, state, shop)));
+  await Promise.all(shops.map((shop) => watch(clients, state, shop)));
 }
 
 main().catch((e) => {
