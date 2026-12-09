@@ -62,14 +62,14 @@ export function createClient({ profile, delayMs = 3000, fetchImpl = fetch }) {
   // La recherche est triée par pertinence : on croise plusieurs requêtes. Par défaut
   // elle ne renvoie que les produits en stock, ce qui suffit à voir les restocks.
   // `full` ajoute les épuisés (premier passage, pour les mémoriser).
-  async function search(domain, { queries = QUERIES, full = false } = {}) {
+  async function search(domain, { queries = QUERIES, full = false, pageSize = 250 } = {}) {
     const found = new Map();
     for (const query of queries) {
       for (const filters of full ? [undefined, { available: false }] : [undefined]) {
         let cursor;
         for (let page = 0; page < 10; page++) {
           const data = await call(domain, 'search_catalog', {
-            query, ...(filters && { filters }), pagination: { limit: 250, ...(cursor && { cursor }) },
+            query, ...(filters && { filters }), pagination: { limit: pageSize, ...(cursor && { cursor }) },
           });
           for (const raw of data.products) merge(found, normalize(raw));
           cursor = data.pagination?.cursor;

@@ -29,7 +29,7 @@ La mémoire est dans `data/state.json` (la supprimer repart de zéro).
 | Variable | Rôle |
 |---|---|
 | `DISCORD_WEBHOOK_URL` | adresse secrète du webhook |
-| `DISCORD_MENTION` | `here`, ton identifiant Discord (chiffres) ou `none` |
+| `DISCORD_MENTION` | `here`, `role:<id du rôle>`, ton identifiant Discord (chiffres) ou `none` |
 | `INTERVAL_MINUTES` | délai entre deux passages (défaut 5, minimum 2) |
 | `UCP_AGENT_PROFILE` | profil d'agent annoncé aux boutiques |
 

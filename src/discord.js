@@ -29,6 +29,8 @@ export function embed(shop, { kind, product, variants }) {
 
 export function mention(target) {
   if (!target || target === 'none') return { content: '', allowed_mentions: { parse: [] } };
+  const role = target.match(/^(?:role:|&)(\d+)$/)?.[1];
+  if (role) return { content: `<@&${role}>`, allowed_mentions: { roles: [role] } };
   if (/^\d+$/.test(target)) return { content: `<@${target}>`, allowed_mentions: { users: [target] } };
   return { content: '@here', allowed_mentions: { parse: ['everyone'] } };
 }
