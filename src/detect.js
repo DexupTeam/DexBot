@@ -17,6 +17,12 @@ export function detect(previous, products, { gone = [], now = Date.now() } = {})
     const known = state.products[product.id];
     const variants = { ...known?.variants };
     const back = [];
+    // Stock inconnu (available: null) : une seule alerte, quand le produit apparaît.
+    if (product.variants.every((v) => v.available == null)) {
+      state.products[product.id] = { title: product.title, url: product.url, variants: Object.fromEntries(product.variants.map((v) => [v.id, { available: null, price: v.price }])) };
+      if (previous && !known) alerts.push({ kind: isPreorder(product.title) ? 'preorder' : 'listed', product, variants: product.variants });
+      continue;
+    }
     for (const v of product.variants) {
       const before = variants[v.id];
       const restocked = v.available && !before?.available;
@@ -36,7 +42,7 @@ export function detect(previous, products, { gone = [], now = Date.now() } = {})
   }
 
   for (const id of gone) {
-    for (const v of Object.values(state.products[id]?.variants ?? {})) v.available = false;
+    for (const v of Object.values(state.products[id]?.variants ?? {})) if (v.available != null) v.available = false;
   }
   return { state, alerts };
 }
