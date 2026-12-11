@@ -54,3 +54,20 @@ test('mention d’un rôle', () => {
   assert.deepEqual(mention('role:1580213650290122752'), { content: '<@&1580213650290122752>', allowed_mentions: { roles: ['1580213650290122752'] } });
   assert.equal(mention('123').content, '<@123>');
 });
+
+test('Philibert : nom, prix, langue, stock inconnu ; une seule alerte à l’apparition', async () => {
+  const { parse } = await import('../src/sites/philibert.js');
+  const { detect } = await import('../src/detect.js');
+  const card = (pid, lang) => `<div class="col-6"><div class="product-card shadow-light rounded-lg product-card--full" data-pid="${pid}" data-x="1"><div class="product-card__thumbs"><img class="product-card__thumb img-fluid" width="500" src="https://cdn.test/${pid}.jpg"></div><p class="product-card__features"><span class="product-card__feature">${lang}</span></p><a class="h6 mb-0 product-card__title stretched-link d-block" href="/fr/pokemon/${pid}-display.html">Pokemon - Ninja Spinner - 30 Boosters Display</a><p class="product-card__price text-large font-weight-semibold color-text">114,95€</p></div></div>`;
+  const [a, b] = parse(card(1, 'Japonais') + card(2, 'Français'), 'https://www.philibertnet.com');
+  assert.equal(a.url, 'https://www.philibertnet.com/fr/pokemon/1-display.html');
+  assert.equal(a.image, 'https://cdn.test/1.jpg');
+  assert.deepEqual([a.variants[0].price, a.variants[0].available, language(a), language(b)], [11495, null, 'JP', 'FR']);
+  const first = detect(undefined, [a]);
+  assert.equal(first.alerts.length, 0);
+  const second = detect(first.state, [a, b], { gone: [] });
+  assert.deepEqual(second.alerts.map((x) => [x.kind, x.product.id]), [['listed', '2']]);
+  const third = detect(second.state, [b], { gone: ['1'] });
+  assert.equal(third.alerts.length, 0);
+  assert.equal(detect(third.state, [a, b]).alerts.length, 0);
+});

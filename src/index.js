@@ -9,6 +9,7 @@ import * as prestashop from './sites/prestashop.js';
 import * as pokemartin from './sites/pokemartin.js';
 import * as joueclub from './sites/joueclub.js';
 import * as leclerc from './sites/leclerc.js';
+import * as philibert from './sites/philibert.js';
 import { isWanted, language } from './filter.js';
 import { detect } from './detect.js';
 import { mention, post, sendAlerts } from './discord.js';
@@ -25,7 +26,7 @@ const intervalMs = Math.max(Number(process.env.INTERVAL_MINUTES) || 5, 2) * 60_0
 const profile = process.env.UCP_AGENT_PROFILE || 'https://shopify.dev/ucp/agent-profiles/examples/2026-04-08/valid-with-capabilities.json';
 
 // Boutiques sans interface catalogue Shopify : lecture de leurs pages publiques.
-const SITES = { prestashop, pokemartin, joueclub, leclerc };
+const SITES = { prestashop, pokemartin, joueclub, leclerc, philibert };
 
 const log = (...args) => console.log(new Date().toISOString(), ...args);
 
@@ -84,6 +85,7 @@ async function checkShop({ client, web }, state, shop) {
   if (dryRun) {
     log(`${name} : ${found.size} produits lus, ${products.length} retenus, ${inStock.length} en stock`);
     for (const p of inStock) console.log(`   [${language(p)}] ${p.title}`);
+    if (!inStock.length) for (const p of products.slice(0, 10)) console.log(`   [${language(p)}] ${p.title} (stock inconnu)`);
     return;
   }
 

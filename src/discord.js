@@ -3,6 +3,7 @@ import { language } from './filter.js';
 
 const KINDS = {
   new: { label: '🆕 Nouveauté', color: 0x5865f2 },
+  listed: { label: '🆕 Nouveau produit (stock non vérifié)', color: 0x5865f2 },
   restock: { label: '🔁 Restock', color: 0x57f287 },
   preorder: { label: '📅 Précommande', color: 0xfee75c },
 };
