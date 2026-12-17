@@ -11,6 +11,10 @@ export function blockedNotice(name, every) {
   return `🛑 **${name}** affiche une vérification anti-robot (« vérification humaine »). Je ne la contourne pas : la boutique n'est plus surveillée pour l'instant. Nouvel essai dans ${minutes(every)} min, puis de plus en plus espacé (jusqu'à ${minutes(longest) / 60} h), et la surveillance reprend toute seule dès que le site répond.`;
 }
 
+// Message Discord envoyé quand une boutique signalée en panne répond de nouveau.
+export const recoveredNotice = (name, failures) =>
+  `✅ **${name}** répond de nouveau${failures > 1 ? ` après ${failures} essais manqués` : ''} : la surveillance a repris. Les produits apparus entre-temps peuvent être signalés comme nouveautés.`;
+
 export function nextDelay({ every, failures = 0, challenged = false }) {
   if (!challenged || failures < 1) return every;
   return Math.min(every * Math.min(2 ** (failures - 1), MAX_FACTOR), MAX_DELAY_MS);

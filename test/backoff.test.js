@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blockedNotice, nextDelay } from '../src/backoff.js';
+import { blockedNotice, nextDelay, recoveredNotice } from '../src/backoff.js';
 import { createWeb } from '../src/web.js';
 
 const MIN = 60_000;
@@ -24,6 +24,11 @@ test('le message de blocage donne la raison et les délais', () => {
   assert.match(m, /vérification anti-robot/);
   assert.match(m, /Nouvel essai dans 15 min/);
   assert.match(m, /jusqu'à 4 h/);
+});
+
+test('le message de retour à la normale', () => {
+  assert.match(recoveredNotice('Philibert', 88), /✅ \*\*Philibert\*\* répond de nouveau après 88 essais manqués/);
+  assert.doesNotMatch(recoveredNotice('Philibert', 1), /essais manqués/);
 });
 
 test('la page de vérification est signalée comme telle', async () => {
