@@ -16,6 +16,7 @@ import { detect } from './detect.js';
 import { blockedNotice, nextDelay, recoveredNotice } from './backoff.js';
 import { mention, post, sendAlerts } from './discord.js';
 import { createMarket, formatMarket } from './market.js';
+import { parseWeights } from './pricing.js';
 
 const ROOT = new URL('..', import.meta.url);
 const STATE = new URL('data/state.json', ROOT);
@@ -38,7 +39,10 @@ let market = null;
 async function startMarket() {
   if (process.env.MARKET === 'off') return;
   try {
+    const { weights, ignored } = parseWeights(process.env.MARKET_WEIGHTS);
+    if (ignored.length) log(`MARKET_WEIGHTS : « ${ignored.join(', ')} » ignoré (attendu : source=poids, poids > 0)`);
     market = await createMarket({
+      weights,
       cacheFile: new URL('data/market.json', ROOT),
       supabase: { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY },
       log,

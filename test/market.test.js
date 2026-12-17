@@ -4,7 +4,9 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { assess, createMarket, formatMarket, kindOf, robustPrice, setOf, trendOf, THRESHOLDS } from '../src/market.js';
+import { assess, createMarket, formatMarket, kindOf, setOf, THRESHOLDS } from '../src/market.js';
+import { robustPrice } from '../src/providers/cardmarket.js';
+import { parseWeights, trendOf, weightedMean } from '../src/pricing.js';
 import { embed } from '../src/discord.js';
 
 const SETS = JSON.parse(await readFile(new URL('../src/market-data/sets.json', import.meta.url), 'utf8'));
@@ -98,7 +100,7 @@ test('assess : set récent ou pas encore sorti', () => {
 });
 
 test('formatMarket : montants et mise en garde', () => {
-  const text = formatMarket(assess({ shopCents: 18_990, cote: 165.02, low: 120, trend: { pct: -0.035, days: 21 }, age: 100 }));
+  const text = formatMarket(assess({ shopCents: 18_990, cote: 165.02, low: 120, sources: [{ label: 'Cardmarket', price: 165.02, weight: 1 }], notes: ['cote toutes langues'], trend: { pct: -0.035, days: 21 }, age: 100 }));
   assert.match(text, /Cote Cardmarket : 165,02/);
   assert.match(text, /\+15,1/);
   assert.match(text, /-3,5|−3,5/);
@@ -111,7 +113,7 @@ test('embed : le bloc marché n’apparaît que s’il existe', () => {
   const product = { title: 'Display Pokémon', url: 'https://x.test/p', tags: [], collections: [], variants: [] };
   const alert = { kind: 'new', product, variants: [{ title: '', price: 18_990, currency: 'EUR' }] };
   assert.equal(embed('Boutique', alert).fields, undefined);
-  const market = assess({ shopCents: 18_990, cote: 165 });
+  const market = assess({ shopCents: 18_990, cote: 165, sources: [{ label: 'Cardmarket', price: 165, weight: 1 }] });
   const withMarket = embed('Boutique', { ...alert, market });
   assert.equal(withMarket.fields.length, 1);
   assert.match(withMarket.fields[0].value, /Cote Cardmarket/);
@@ -205,4 +207,78 @@ test('annotate : une cote trop ancienne n’est pas utilisée', async () => {
   const alerts = [{ product: frDisplay, variants: frDisplay.variants }];
   await (await createMarket({ cacheFile, fetchImpl: offline.fetchImpl })).annotate(alerts);
   assert.equal(alerts[0].market, undefined);
+});
+
+// ── Plusieurs sources de prix ──
+const source = (id, price, extra = {}) => ({ id, label: id.toUpperCase(), quote: async () => (price == null ? null : { price, ...extra }) });
+const frAlert = () => [{ product: frDisplay, variants: frDisplay.variants }];
+
+test('parseWeights : « source=poids », le reste est signalé', () => {
+  assert.deepEqual(parseWeights('cardmarket=1, EBAY=2'), { weights: { cardmarket: 1, ebay: 2 }, ignored: [] });
+  assert.deepEqual(parseWeights('ebay=2.5').weights, { ebay: 2.5 }); // la virgule sépare les sources : décimales avec un point
+  const bad = parseWeights('ebay=0,cardmarket,x=abc,y=-1,z=3');
+  assert.deepEqual(bad.weights, { z: 3 });
+  assert.equal(bad.ignored.length, 4);
+  assert.deepEqual(parseWeights(undefined), { weights: {}, ignored: [] });
+});
+
+test('weightedMean', () => {
+  assert.equal(weightedMean([100, 160], [1, 1]), 130);
+  assert.equal(weightedMean([100, 160], [1, 2]), 140);
+  assert.equal(weightedMean([42], [5]), 42);
+});
+
+test('plusieurs sources : cote en moyenne pondérée, détail dans le message', async () => {
+  const m = await createMarket({ providers: [source('cardmarket', 160), source('ebay', 130)], weights: { ebay: 2 } });
+  const alerts = frAlert();
+  await m.annotate(alerts);
+  const found = alerts[0].market;
+  assert.equal(found.cote, 140); // (160×1 + 130×2) / 3 = 140
+  assert.deepEqual(found.sources.map((s) => [s.label, s.price, s.weight]), [['CARDMARKET', 160, 1], ['EBAY', 130, 2]]);
+  assert.equal(found.low, null);
+  const text = formatMarket(found);
+  assert.match(text, /Cote combinée : 140,00/);
+  assert.match(text, /EBAY 130,00.*×2/);
+  assert.deepEqual(m.sources.map((s) => s.weight), [1, 2]);
+});
+
+test('plusieurs sources : une source muette ou en panne ne change pas la cote des autres', async () => {
+  const logs = [];
+  const broken = { id: 'cassee', label: 'Cassée', quote: async () => { throw new Error('boum'); } };
+  const m = await createMarket({ providers: [source('cardmarket', 160), source('muette', null), broken], log: (x) => logs.push(x) });
+  const alerts = frAlert();
+  await m.annotate(alerts);
+  assert.equal(alerts[0].market.cote, 160);
+  assert.equal(alerts[0].market.sources.length, 1);
+  assert.match(formatMarket(alerts[0].market), /Cote CARDMARKET : 160,00/);
+  assert.ok(logs.some((l) => /Cassée ignoré \(boum\)/.test(l)));
+});
+
+test('plusieurs sources : aucune ne connaît le produit, pas d’avis', async () => {
+  const m = await createMarket({ providers: [source('a', null), source('b', null)] });
+  const alerts = frAlert();
+  await m.annotate(alerts);
+  assert.equal(alerts[0].market, undefined);
+});
+
+test('plusieurs sources : la tendance se pondère comme la cote', async () => {
+  const m = await createMarket({
+    providers: [source('a', 150, { trend: { pct: 0.3, days: 30 } }), source('b', 150, { trend: { pct: -0.3, days: 10 } }), source('c', 150)],
+    weights: { a: 1, b: 2 },
+  });
+  const alerts = frAlert();
+  await m.annotate(alerts);
+  assert.equal(alerts[0].market.trend.pct, -0.1); // (0,3×1 − 0,3×2) / 3
+  assert.equal(alerts[0].market.trend.days, 10);  // le recul le plus court
+  assert.equal(alerts[0].market.trend.dir, 'down');
+});
+
+test('une source seule garde l’offre la plus basse et les versions', async () => {
+  const m = await createMarket({ providers: [source('cardmarket', 160, { low: 120, versions: 2, note: 'cote toutes langues' })] });
+  const alerts = frAlert();
+  await m.annotate(alerts);
+  const text = formatMarket(alerts[0].market);
+  assert.match(text, /médiane de 2 versions/);
+  assert.match(text, /offre la plus basse 120,00/);
+  assert.match(text, /cote toutes langues, hors frais d'envoi/);
 });
