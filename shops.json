@@ -6,6 +6,7 @@
   { "name": "NewAsia", "domain": "newasiatcg.fr", "queries": ["pokemon", "display"] },
   { "name": "Quest Corner", "domain": "questcorner.fr", "pageSize": 100 },
   { "name": "Asakusa", "domain": "asakusa-tcg.com", "queries": ["pokemon", "display"] },
+  { "name": "Lector Shop", "domain": "lectorshop.com", "queries": ["pokemon", "display"] },
   { "name": "Blazing Tail", "domain": "www.blazingtail.fr", "type": "prestashop", "lang": "FR", "pages": ["/1318-booster-pokemon", "/1319-etb-pokemon", "/1320-tripack-pokemon", "/1321-display-pokemon", "/1323-upc-pokemon", "/1324-coffret-pokemon", { "path": "/1325-cartes-pokemon-japonaises", "lang": "JP" }] },
   { "name": "PokeMartin", "domain": "pokemartin.com", "type": "pokemartin", "pokemonByDefault": true, "pages": ["/catalogue/displays/", "/catalogue/boosters/", "/catalogue/coffrets/", "/catalogue/box/", "/catalogue/etb-chinoises/", "/catalogue/gem-packs/", "/catalogue/csv/", "/catalogue/30-ans/", "/catalogue/nouveautes/", "/catalogue/precommandes/"] },
   { "name": "E.Leclerc", "domain": "www.e.leclerc", "type": "leclerc", "pages": ["/cat/cartes-pokemon"] },
