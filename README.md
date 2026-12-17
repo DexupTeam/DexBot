@@ -62,6 +62,17 @@ Pour les produits français reconnus (extension + booster, display, ETB ou bundl
   `{ price (€), low?, versions?, trend?: { pct, days }, note? }` ou `null`, puis l'ajouter à `providers` dans
   `createMarket` (`src/market.js`). `src/providers/cardmarket.js` sert de modèle. Il n'y a pas de source eBay :
   les ventes terminées ne sont pas dans l'API publique d'eBay, et le bot ne contourne pas ses protections.
+- **eBay** (`src/providers/ebay.js`) : lit les annonces eBay en cours avec l'API Browse officielle et prend la médiane
+  des annonces du bon produit (même extension et même type, en français, à l'unité, en euros, vendeur fiable, au moins 3).
+  Ce sont des **prix demandés**, pas des prix de vente : la source reste inutilisée tant que `MARKET_SCALE=ebay=0.xx`
+  n'est pas réglé. Mise en route :
+  1. Créer un compte développeur eBay et récupérer le jeu de clés *Production* (App ID = `EBAY_CLIENT_ID`,
+     Cert ID = `EBAY_CLIENT_SECRET`) ; les API « Buy » peuvent demander une licence en plus (à vérifier chez eBay).
+  2. Mettre les clés dans le `.env`, puis regarder ce que la recherche trouve :
+     `node --env-file=.env scripts/ebay-check.mjs "Display Pokémon Chaos Ascendants ME04"` (annonces retenues ou écartées).
+  3. Calibrer avec des ventes réussies : `node --env-file=.env scripts/calibrate.mjs ventes.csv ebay`,
+     puis mettre le coefficient proposé dans `MARKET_SCALE`.
+  Les enchères ne sont pas lues, les frais d'envoi ne sont pas comptés, et une pause de 15 min suit tout refus d'eBay.
 - **Calibrage** : si la cote d'une source s'écarte des prix réellement pratiqués (par exemple des ventes réussies
   sur eBay), `scripts/calibrate.mjs` mesure l'écart et propose un coefficient :
 
