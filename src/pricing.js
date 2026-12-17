@@ -18,15 +18,15 @@ export function weightedMean(values, weights) {
 
 /**
  * Poids des sources, depuis « cardmarket=1,ebay=2 » (décimales avec un point). Une source absente pèse 1 ; une entrée illisible,
- * nulle ou négative est ignorée (renvoyée dans `ignored`, pour que l'appelant puisse le dire).
+ * nulle, négative ou hors de [min, max] est ignorée (renvoyée dans `ignored`, pour que l'appelant puisse le dire).
  */
-export function parseWeights(text = '') {
+export function parseWeights(text = '', { min = 0, max = Infinity } = {}) {
   const weights = {};
   const ignored = [];
   for (const part of text.split(',').map((p) => p.trim()).filter(Boolean)) {
     const [id, raw] = part.split('=').map((x) => x.trim());
     const w = Number(raw); // la virgule sépare les sources : décimales avec un point
-    if (id && Number.isFinite(w) && w > 0) weights[id.toLowerCase()] = w;
+    if (id && Number.isFinite(w) && w > 0 && w >= min && w <= max) weights[id.toLowerCase()] = w;
     else ignored.push(part);
   }
   return { weights, ignored };

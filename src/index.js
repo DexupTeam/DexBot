@@ -41,8 +41,19 @@ async function startMarket() {
   try {
     const { weights, ignored } = parseWeights(process.env.MARKET_WEIGHTS);
     if (ignored.length) log(`MARKET_WEIGHTS : « ${ignored.join(', ')} » ignoré (attendu : source=poids, poids > 0)`);
+    // Calibrage : MARKET_SCALE=cardmarket=0.92 (voir scripts/calibrate.mjs). Entre 0,5 et 1,5, sinon on le croit faux.
+    const scale = parseWeights(process.env.MARKET_SCALE, { min: 0.5, max: 1.5 });
+    if (scale.ignored.length) log(`MARKET_SCALE : « ${scale.ignored.join(', ')} » ignoré (attendu : source=coefficient entre 0.5 et 1.5)`);
+    // eBay (annonces en cours, prix demandés) : seulement une fois calibré, sinon il gonflerait la cote.
+    let ebay;
+    if (process.env.EBAY_CLIENT_ID && process.env.EBAY_CLIENT_SECRET) {
+      if (scale.weights.ebay) ebay = { clientId: process.env.EBAY_CLIENT_ID, clientSecret: process.env.EBAY_CLIENT_SECRET, marketplace: process.env.EBAY_MARKETPLACE || 'EBAY_FR' };
+      else log('eBay : clés présentes mais source non calibrée, elle n\'est pas utilisée (voir scripts/calibrate.mjs, puis MARKET_SCALE=ebay=…)');
+    }
     market = await createMarket({
+      ebay,
       weights,
+      scales: scale.weights,
       cacheFile: new URL('data/market.json', ROOT),
       supabase: { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY },
       log,
