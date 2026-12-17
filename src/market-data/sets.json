@@ -1,0 +1,464 @@
+[
+ {
+  "id": "me6",
+  "en": "Delta Reign",
+  "fr": "Règne Delta",
+  "release": "2026-11-06",
+  "code": "ME6"
+ },
+ {
+  "id": "me55",
+  "en": "30th Celebration",
+  "fr": "30ᵉ Anniversaire",
+  "release": "2026-09-16",
+  "code": null
+ },
+ {
+  "id": "me5",
+  "en": "Pitch Black",
+  "fr": "Nuit Noire",
+  "release": "2026-07-17",
+  "code": "ME5"
+ },
+ {
+  "id": "me4",
+  "en": "Chaos Rising",
+  "fr": "Chaos Ascendant",
+  "release": "2026-06-27",
+  "code": "ME4"
+ },
+ {
+  "id": "me3",
+  "en": "Perfect Order",
+  "fr": "Équilibre Parfait",
+  "release": "2026-03-27",
+  "code": "ME3"
+ },
+ {
+  "id": "me2",
+  "en": "Phantasmal Flames",
+  "fr": "Flammes Fantasmagoriques",
+  "release": "2025-11-14",
+  "code": "ME2"
+ },
+ {
+  "id": "me2pt5",
+  "en": "Ascended Heroes",
+  "fr": "Héros Transcendants",
+  "release": "2025-07-25",
+  "code": "ME2.5"
+ },
+ {
+  "id": "sv10",
+  "en": "Destined Rivals",
+  "fr": "Rivalités Destinées",
+  "release": "2025-05-30",
+  "code": "EV10"
+ },
+ {
+  "id": "sv9",
+  "en": "Journey Together",
+  "fr": "Aventures Ensemble",
+  "release": "2025-03-28",
+  "code": "EV9"
+ },
+ {
+  "id": "sve",
+  "en": "Prismatic Evolutions",
+  "fr": "Évolutions Prismatiques",
+  "release": "2025-01-17",
+  "code": "EV8.5"
+ },
+ {
+  "id": "sv8",
+  "en": "Surging Sparks",
+  "fr": "Étincelles Déferlantes",
+  "release": "2024-11-08",
+  "code": "EV8"
+ },
+ {
+  "id": "sv6pt5",
+  "en": "Shrouded Fable",
+  "fr": "Fable Nébuleuse",
+  "release": "2024-08-02",
+  "code": "EV6.5"
+ },
+ {
+  "id": "sv7",
+  "en": "Stellar Crown",
+  "fr": "Couronne Stellaire",
+  "release": "2024-09-13",
+  "code": "EV7"
+ },
+ {
+  "id": "sv6",
+  "en": "Twilight Masquerade",
+  "fr": "Mascarade Crépusculaire",
+  "release": "2024-05-24",
+  "code": "EV6"
+ },
+ {
+  "id": "sv5",
+  "en": "Temporal Forces",
+  "fr": "Forces Temporelles",
+  "release": "2024-03-22",
+  "code": "EV5"
+ },
+ {
+  "id": "sv4pt5",
+  "en": "Paldean Fates",
+  "fr": "Destinées de Paldea",
+  "release": "2024-01-26",
+  "code": "EV4.5"
+ },
+ {
+  "id": "sv4",
+  "en": "Paradox Rift",
+  "fr": "Faille Paradoxe",
+  "release": "2023-11-03",
+  "code": "EV4"
+ },
+ {
+  "id": "sv3pt5",
+  "en": "151",
+  "fr": "151",
+  "release": "2023-09-22",
+  "code": "EV3.5"
+ },
+ {
+  "id": "sv3",
+  "en": "Obsidian Flames",
+  "fr": "Flammes Obsidiennes",
+  "release": "2023-08-11",
+  "code": "EV3"
+ },
+ {
+  "id": "sv2",
+  "en": "Paldea Evolved",
+  "fr": "Évolutions à Paldea",
+  "release": "2023-06-09",
+  "code": "EV2"
+ },
+ {
+  "id": "sv1",
+  "en": "Scarlet & Violet",
+  "fr": "Écarlate et Violet",
+  "release": "2023-03-31",
+  "code": "EV1"
+ },
+ {
+  "id": "swsh12pt5",
+  "en": "Crown Zenith",
+  "fr": "Zénith Suprême",
+  "release": "2023-01-20",
+  "code": "EB12.5"
+ },
+ {
+  "id": "swsh12",
+  "en": "Silver Tempest",
+  "fr": "Tempête Argentée",
+  "release": "2022-11-11",
+  "code": "EB12"
+ },
+ {
+  "id": "swsh11",
+  "en": "Lost Origin",
+  "fr": "Origine Perdue",
+  "release": "2022-09-09",
+  "code": "EB11"
+ },
+ {
+  "id": "swsh10",
+  "en": "Astral Radiance",
+  "fr": "Astres Radieux",
+  "release": "2022-05-27",
+  "code": "EB10"
+ },
+ {
+  "id": "swsh9",
+  "en": "Brilliant Stars",
+  "fr": "Stars Étincelantes",
+  "release": "2022-02-25",
+  "code": "EB9"
+ },
+ {
+  "id": "swsh8",
+  "en": "Fusion Strike",
+  "fr": "Poing de Fusion",
+  "release": "2021-11-12",
+  "code": "EB8"
+ },
+ {
+  "id": "swsh7",
+  "en": "Evolving Skies",
+  "fr": "Évolution Céleste",
+  "release": "2021-08-27",
+  "code": "EB7"
+ },
+ {
+  "id": "swsh6",
+  "en": "Chilling Reign",
+  "fr": "Règne de Glace",
+  "release": "2021-06-18",
+  "code": "EB6"
+ },
+ {
+  "id": "swsh5",
+  "en": "Battle Styles",
+  "fr": "Styles de combat",
+  "release": "2021-03-19",
+  "code": "EB5"
+ },
+ {
+  "id": "swsh45",
+  "en": "Shining Fates",
+  "fr": "Destinées Radieuses",
+  "release": "2021-02-19",
+  "code": "EB4.5"
+ },
+ {
+  "id": "swsh4",
+  "en": "Vivid Voltage",
+  "fr": "Voltage Éclatant",
+  "release": "2020-11-13",
+  "code": "EB4"
+ },
+ {
+  "id": "swsh3",
+  "en": "Darkness Ablaze",
+  "fr": "Ténèbres Embrasées",
+  "release": "2020-08-14",
+  "code": "EB3"
+ },
+ {
+  "id": "swsh2",
+  "en": "Rebel Clash",
+  "fr": "Clash des Rebelles",
+  "release": "2020-05-01",
+  "code": "EB2"
+ },
+ {
+  "id": "swsh1",
+  "en": "Sword & Shield",
+  "fr": "Épée et Bouclier",
+  "release": "2020-02-07",
+  "code": "EB1"
+ },
+ {
+  "id": "sm12",
+  "en": "Cosmic Eclipse",
+  "fr": "Éclipse Cosmique",
+  "release": "2019-11-01",
+  "code": "SL12"
+ },
+ {
+  "id": "sm115",
+  "en": "Hidden Fates",
+  "fr": "Destinées Occultes",
+  "release": "2019-08-23",
+  "code": "SL11.5"
+ },
+ {
+  "id": "sm11",
+  "en": "Unified Minds",
+  "fr": "Harmonie des Esprits",
+  "release": "2019-08-02",
+  "code": "SL11"
+ },
+ {
+  "id": "sm10",
+  "en": "Unbroken Bonds",
+  "fr": "Alliance Infaillible",
+  "release": "2019-05-03",
+  "code": "SL10"
+ },
+ {
+  "id": "sm9",
+  "en": "Team Up",
+  "fr": "Duo de Choc",
+  "release": "2019-02-01",
+  "code": "SL9"
+ },
+ {
+  "id": "sm8",
+  "en": "Lost Thunder",
+  "fr": "Tonnerre Perdu",
+  "release": "2018-11-02",
+  "code": "SL8"
+ },
+ {
+  "id": "sm75",
+  "en": "Dragon Majesty",
+  "fr": "Majesté Des Dragons",
+  "release": "2018-09-07",
+  "code": "SL7.5"
+ },
+ {
+  "id": "sm7",
+  "en": "Celestial Storm",
+  "fr": "Tempête Céleste",
+  "release": "2018-08-03",
+  "code": "SL7"
+ },
+ {
+  "id": "sm6",
+  "en": "Forbidden Light",
+  "fr": "Lumière Interdite",
+  "release": "2018-05-04",
+  "code": "SL6"
+ },
+ {
+  "id": "sm5",
+  "en": "Ultra Prism",
+  "fr": "Ultra-Prisme",
+  "release": "2018-02-02",
+  "code": "SL5"
+ },
+ {
+  "id": "sm4",
+  "en": "Crimson Invasion",
+  "fr": "Invasion Carmin",
+  "release": "2017-11-03",
+  "code": "SL4"
+ },
+ {
+  "id": "sm35",
+  "en": "Shining Legends",
+  "fr": "Légendes Brillantes",
+  "release": "2017-10-06",
+  "code": "SL3.5"
+ },
+ {
+  "id": "sm3",
+  "en": "Burning Shadows",
+  "fr": "Ombres Ardentes",
+  "release": "2017-08-04",
+  "code": "SL3"
+ },
+ {
+  "id": "sm2",
+  "en": "Guardians Rising",
+  "fr": "Gardiens Ascendants",
+  "release": "2017-05-05",
+  "code": "SL2"
+ },
+ {
+  "id": "sm1",
+  "en": "Sun & Moon",
+  "fr": "Soleil et Lune",
+  "release": "2017-02-03",
+  "code": "SL1"
+ },
+ {
+  "id": "xy12",
+  "en": "Evolutions",
+  "fr": "Évolutions",
+  "release": "2016-11-02",
+  "code": "XY12"
+ },
+ {
+  "id": "xy11",
+  "en": "Steam Siege",
+  "fr": "Offensive Vapeur",
+  "release": "2016-08-03",
+  "code": "XY11"
+ },
+ {
+  "id": "xy10",
+  "en": "Fates Collide",
+  "fr": "Impact des Destins",
+  "release": "2016-05-02",
+  "code": "XY10"
+ },
+ {
+  "id": "xy9",
+  "en": "BREAKpoint",
+  "fr": "Rupture Turbo",
+  "release": "2016-02-03",
+  "code": "XY9"
+ },
+ {
+  "id": "xy8",
+  "en": "BREAKthrough",
+  "fr": "Impulsion Turbo",
+  "release": "2015-11-04",
+  "code": "XY8"
+ },
+ {
+  "id": "xy7",
+  "en": "Ancient Origins",
+  "fr": "Origines Antiques",
+  "release": "2015-08-19",
+  "code": "XY7"
+ },
+ {
+  "id": "xy6",
+  "en": "Roaring Skies",
+  "fr": "Ciel Rugissant",
+  "release": "2015-05-06",
+  "code": "XY6"
+ },
+ {
+  "id": "xy5",
+  "en": "Primal Clash",
+  "fr": "Primo-Choc",
+  "release": "2015-02-04",
+  "code": "XY5"
+ },
+ {
+  "id": "xy4",
+  "en": "Phantom Forces",
+  "fr": "Vigueur Spectrale",
+  "release": "2014-11-05",
+  "code": "XY4"
+ },
+ {
+  "id": "xy3",
+  "en": "Furious Fists",
+  "fr": "Poings Furieux",
+  "release": "2014-08-13",
+  "code": "XY3"
+ },
+ {
+  "id": "xy2",
+  "en": "Flashfire",
+  "fr": "Étincelles",
+  "release": "2014-05-07",
+  "code": "XY2"
+ },
+ {
+  "id": "xy1",
+  "en": "XY",
+  "fr": null,
+  "release": "2014-02-05",
+  "code": "XY1"
+ },
+ {
+  "id": "me55c",
+  "en": "30th Celebration: Classic Collection",
+  "fr": null,
+  "release": "2026-09-16",
+  "code": null
+ },
+ {
+  "id": "me1",
+  "en": "Mega Evolution",
+  "fr": "Méga-Évolution",
+  "release": "2025-09-26",
+  "code": "ME1"
+ },
+ {
+  "id": "rsv10pt5",
+  "en": "White Flare",
+  "fr": "Flamme Blanche",
+  "release": "2025-07-18",
+  "code": "EV10.5"
+ },
+ {
+  "id": "zsv10pt5",
+  "en": "Black Bolt",
+  "fr": "Foudre Noire",
+  "release": "2025-07-18",
+  "code": "EV10.5"
+ }
+]
