@@ -58,8 +58,9 @@ publique à la création, puis, depuis le Mac :
 ./deploy/deploy.sh utilisateur@adresse-ip
 ```
 
-La même commande met le bot à jour. Elle copie le code et `.env`, installe Node si
-besoin et crée le service `pokeshopbot`, relancé automatiquement.
+La même commande met le bot à jour. Elle copie le code, installe Node si besoin et
+crée le service `pokeshopbot`, relancé automatiquement. Le `.env` n'est copié qu'à la
+première installation : ensuite celui du serveur est conservé (à modifier sur place).
 
 ```bash
 ssh utilisateur@adresse-ip sudo journalctl -u pokeshopbot -n 50

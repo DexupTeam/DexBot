@@ -25,7 +25,13 @@ rm -rf "$app/src"
 cp -R "$src/src" "$app/src"
 chmod -R u=rwX,go=rX "$app/src"
 install -m 644 "$src/shops.json" "$src/package.json" "$app/"
-install -m 600 -o pokeshop -g pokeshop "$src/.env" "$app/.env"
+# Le .env du serveur (webhook, mention du rôle…) est conservé s'il existe déjà.
+if [[ -f "$app/.env" ]]; then
+  chown pokeshop:pokeshop "$app/.env" && chmod 600 "$app/.env"
+  echo ".env du serveur conservé."
+else
+  install -m 600 -o pokeshop -g pokeshop "$src/.env" "$app/.env"
+fi
 install -d -m 700 -o pokeshop -g pokeshop "$app/data"
 # La mémoire du serveur, plus récente, n'est jamais écrasée.
 if [[ -f "$src/data/state.json" && ! -f "$app/data/state.json" ]]; then

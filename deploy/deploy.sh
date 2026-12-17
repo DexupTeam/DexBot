@@ -15,7 +15,7 @@ files=(src shops.json package.json deploy .env)
 # La mémoire locale évite de repartir de zéro à la première installation.
 [[ -f data/state.json ]] && files+=(data/state.json)
 
-echo "Copie vers $host…"
+echo "Copie vers ${host}…"
 COPYFILE_DISABLE=1 tar czf - "${files[@]}" |
   ssh "$host" 'umask 077 && rm -rf pokeshopbot-upload && mkdir pokeshopbot-upload && tar xzf - -C pokeshopbot-upload'
 
