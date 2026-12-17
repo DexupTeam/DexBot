@@ -2,6 +2,7 @@
 //   --once       un seul passage puis arrêt
 //   --dry-run    lit les boutiques et affiche le résultat, sans Discord ni mémoire
 //   --test-ping  envoie un message de test sur Discord
+//   --market "titre" prix   affiche la comparaison à la cote Cardmarket, sans Discord
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { createClient, sleep } from './ucp.js';
 import { createWeb } from './web.js';
@@ -14,6 +15,8 @@ import { isWanted, language } from './filter.js';
 import { detect } from './detect.js';
 import { blockedNotice, nextDelay, recoveredNotice } from './backoff.js';
 import { mention, post, sendAlerts } from './discord.js';
+import { createMarket, formatMarket } from './market.js';
+import { parseWeights } from './pricing.js';
 
 const ROOT = new URL('..', import.meta.url);
 const STATE = new URL('data/state.json', ROOT);
@@ -30,6 +33,24 @@ const profile = process.env.UCP_AGENT_PROFILE || 'https://shopify.dev/ucp/agent-
 const SITES = { prestashop, pokemartin, joueclub, leclerc, philibert };
 
 const log = (...args) => console.log(new Date().toISOString(), ...args);
+
+// Comparaison avec la cote Cardmarket (MARKET=off pour la couper). L'historique des prix est facultatif.
+let market = null;
+async function startMarket() {
+  if (process.env.MARKET === 'off') return;
+  try {
+    const { weights, ignored } = parseWeights(process.env.MARKET_WEIGHTS);
+    if (ignored.length) log(`MARKET_WEIGHTS : « ${ignored.join(', ')} » ignoré (attendu : source=poids, poids > 0)`);
+    market = await createMarket({
+      weights,
+      cacheFile: new URL('data/market.json', ROOT),
+      supabase: { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY },
+      log,
+    });
+  } catch (e) {
+    log(`Marché désactivé (${e.message})`);
+  }
+}
 
 async function loadState() {
   try {
@@ -87,14 +108,17 @@ async function checkShop({ client, web }, state, shop) {
 
   if (dryRun) {
     log(`${name} : ${found.size} produits lus, ${products.length} retenus, ${inStock.length} en stock`);
-    for (const p of inStock) console.log(`   [${language(p)}] ${p.title}`);
+    for (const p of inStock) console.log(`   [${language(p)}] ${p.title}${market ? ` — ${await market.summary(p)}` : ''}`);
     if (!inStock.length) for (const p of products.slice(0, 10)) console.log(`   [${language(p)}] ${p.title} (stock inconnu)`);
     return;
   }
 
   const result = detect(previous, products, { gone });
   // L'état n'est enregistré qu'après l'envoi : un échec Discord sera retenté.
-  if (result.alerts.length) await sendAlerts(webhook, target, name, result.alerts);
+  if (result.alerts.length) {
+    await market?.annotate(result.alerts);
+    await sendAlerts(webhook, target, name, result.alerts);
+  }
   state.shops[domain] = result.state;
   await saveState(state);
   log(`${name} : ${products.length} suivis, ${inStock.length} en stock, ${result.alerts.length} alerte(s)${previous ? '' : ' (premier passage, mémorisation)'}, ${count() - before} requêtes en ${Math.round((Date.now() - started) / 1000)} s`);
@@ -155,6 +179,19 @@ async function watch(clients, state, shop) {
 }
 
 async function main() {
+  if (flags.has('--market')) {
+    await startMarket();
+    if (!market) throw new Error('marché indisponible');
+    const [title, raw] = process.argv.slice(process.argv.indexOf('--market') + 1);
+    const euros = Number(String(raw).replace(',', '.'));
+    if (!title || !(euros > 0)) throw new Error('Usage : --market "titre du produit" prix-en-euros');
+    const product = { title, tags: [], collections: [], variants: [{ price: Math.round(euros * 100), currency: 'EUR', available: true }] };
+    console.log(market.identify(title) ? '' : 'Produit non reconnu (extension ou type introuvable).');
+    await market.refresh();
+    const m = await market.analyze(product, product.variants);
+    console.log(m ? formatMarket(m) : 'Pas de comparaison possible (produit non français, non reconnu ou écart incohérent).');
+    return;
+  }
   if (!dryRun && !webhook?.startsWith('https://discord.com/api/webhooks/')) {
     throw new Error('DISCORD_WEBHOOK_URL manquant ou invalide (voir .env.example)');
   }
@@ -164,6 +201,7 @@ async function main() {
     log('Message de test envoyé');
     return;
   }
+  await startMarket();
   // « disabled » garde la boutique dans la liste, avec la raison, sans la lire.
   const shops = JSON.parse(await readFile(new URL('shops.json', ROOT), 'utf8')).filter((s) => !s.disabled);
   const clients = { client: createClient({ profile }), web: createWeb() };

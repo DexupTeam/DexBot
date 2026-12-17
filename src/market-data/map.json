@@ -1,0 +1,384 @@
+{
+ "me6": {
+  "booster": 903958,
+  "display": 903956,
+  "etb": 903955,
+  "bundle": 903945
+ },
+ "me55": {
+  "booster": 890360,
+  "etb": 895551,
+  "bundle": 895561
+ },
+ "me5": {
+  "booster": 885547,
+  "display": 885545,
+  "etb": 885542,
+  "bundle": 885539
+ },
+ "me4": {
+  "booster": 877296,
+  "display": 877295,
+  "etb": 877294,
+  "bundle": 877284
+ },
+ "me3": {
+  "booster": 865410,
+  "display": 865408,
+  "etb": 865406,
+  "bundle": 865404
+ },
+ "me2": {
+  "booster": 846729,
+  "display": 846746,
+  "etb": 846744,
+  "bundle": 846734
+ },
+ "me2pt5": {
+  "booster": 860562,
+  "etb": 860574,
+  "bundle": 860578
+ },
+ "sv10": {
+  "booster": 818570,
+  "display": 818574,
+  "etb": 818585,
+  "bundle": 818578
+ },
+ "sv9": {
+  "booster": 805575,
+  "display": 805579,
+  "etb": 805593,
+  "bundle": 805584
+ },
+ "sve": {
+  "booster": 798923,
+  "etb": 798930,
+  "bundle": 798924
+ },
+ "sv8": {
+  "booster": 784945,
+  "display": 784949,
+  "etb": 784963,
+  "bundle": 784953
+ },
+ "sv6pt5": {
+  "booster": 770953,
+  "etb": 770958
+ },
+ "sv7": {
+  "booster": 776321,
+  "display": 776325,
+  "etb": 776336,
+  "bundle": 776329
+ },
+ "sv6": {
+  "booster": 761217,
+  "display": 761219,
+  "etb": 761229,
+  "bundle": 761221
+ },
+ "sv5": {
+  "booster": 750399,
+  "display": 750403,
+  "etb": [
+   750410,
+   750412
+  ],
+  "bundle": 750406
+ },
+ "sv4pt5": {
+  "booster": 745544,
+  "etb": 745548,
+  "bundle": 745565
+ },
+ "sv4": {
+  "booster": 728716,
+  "display": 728718,
+  "etb": [
+   728727,
+   728730
+  ],
+  "bundle": 728731
+ },
+ "sv3pt5": {
+  "booster": 719694,
+  "etb": 719691,
+  "bundle": 719695
+ },
+ "sv3": {
+  "booster": 715466,
+  "display": 715465,
+  "etb": 715464,
+  "bundle": 715781
+ },
+ "sv2": {
+  "booster": 703155,
+  "display": 703156,
+  "etb": 703175,
+  "bundle": 703164
+ },
+ "sv1": {
+  "booster": 692088,
+  "display": 692092,
+  "etb": [
+   692101,
+   692102
+  ],
+  "bundle": 692096
+ },
+ "swsh12pt5": {
+  "booster": 683006,
+  "etb": 683009,
+  "bundle": 800418
+ },
+ "swsh12": {
+  "booster": 672323,
+  "display": 672333,
+  "etb": 672338,
+  "bundle": 672334
+ },
+ "swsh11": {
+  "booster": 665527,
+  "display": 665526,
+  "etb": 666150,
+  "bundle": 666176
+ },
+ "swsh10": {
+  "booster": 611350,
+  "display": 611352,
+  "etb": 611359
+ },
+ "swsh9": {
+  "booster": 583513,
+  "display": 583512,
+  "etb": 583510
+ },
+ "swsh8": {
+  "booster": 574591,
+  "display": 574592,
+  "etb": 574593
+ },
+ "swsh7": {
+  "booster": 568764,
+  "display": 568765,
+  "etb": [
+   568794,
+   568795
+  ]
+ },
+ "swsh6": {
+  "booster": 557969,
+  "display": 557968,
+  "etb": [
+   557971,
+   557972
+  ]
+ },
+ "swsh5": {
+  "booster": 527435,
+  "display": 527430,
+  "etb": [
+   527425,
+   527685
+  ]
+ },
+ "swsh45": {
+  "booster": 526125,
+  "etb": 526120
+ },
+ "swsh4": {
+  "booster": 494514,
+  "display": 494509,
+  "etb": 494499
+ },
+ "swsh3": {
+  "booster": 462244,
+  "display": 462239,
+  "etb": 462229
+ },
+ "swsh2": {
+  "booster": 453278,
+  "display": 453273,
+  "etb": 453283
+ },
+ "swsh1": {
+  "booster": 427151,
+  "display": 427146,
+  "etb": [
+   427136,
+   427141
+  ]
+ },
+ "sm12": {
+  "booster": 398444,
+  "display": 398439,
+  "etb": 398434
+ },
+ "sm115": {
+  "booster": 381201,
+  "etb": 381198
+ },
+ "sm11": {
+  "booster": 377490,
+  "display": 377487,
+  "etb": 377493
+ },
+ "sm10": {
+  "booster": 370621,
+  "display": 370620,
+  "etb": 370619
+ },
+ "sm9": {
+  "booster": 366887,
+  "display": 366886,
+  "etb": 366885
+ },
+ "sm8": {
+  "booster": 363268,
+  "display": 363267,
+  "etb": 363266
+ },
+ "sm75": {
+  "booster": 361541,
+  "etb": 361540
+ },
+ "sm7": {
+  "booster": 357064,
+  "display": 357063,
+  "etb": 357062
+ },
+ "sm6": {
+  "booster": 316136,
+  "display": 316135,
+  "etb": 316134
+ },
+ "sm5": {
+  "booster": 315122,
+  "display": 315121,
+  "etb": [
+   315119,
+   315120
+  ]
+ },
+ "sm4": {
+  "booster": 301170,
+  "display": 301169,
+  "etb": 301168
+ },
+ "sm35": {
+  "booster": 301163,
+  "etb": 301162
+ },
+ "sm3": {
+  "booster": 298777,
+  "display": 298776,
+  "etb": 298775
+ },
+ "sm2": {
+  "booster": 296851,
+  "display": 296850,
+  "etb": 296849
+ },
+ "sm1": {
+  "booster": 294125,
+  "display": 294124,
+  "etb": [
+   294123,
+   295477
+  ]
+ },
+ "xy12": {
+  "booster": 293335,
+  "display": 293332,
+  "etb": [
+   293331,
+   293929
+  ]
+ },
+ "xy11": {
+  "booster": 290087,
+  "display": 290088,
+  "etb": 290089
+ },
+ "xy10": {
+  "booster": 289046,
+  "display": 289045,
+  "etb": 289044
+ },
+ "xy9": {
+  "booster": 287243,
+  "display": 287244,
+  "etb": 287836
+ },
+ "xy8": {
+  "booster": 285574,
+  "display": 285575,
+  "etb": [
+   286942,
+   286946
+  ]
+ },
+ "xy7": {
+  "booster": 283942,
+  "display": 283943,
+  "etb": 286947
+ },
+ "xy6": {
+  "booster": 282787,
+  "display": 282788,
+  "etb": 286952
+ },
+ "xy5": {
+  "booster": 271884,
+  "display": 271945,
+  "etb": [
+   286953,
+   286954
+  ]
+ },
+ "xy4": {
+  "booster": 271439,
+  "display": 271440,
+  "etb": 286949
+ },
+ "xy3": {
+  "booster": 271863,
+  "display": 271944,
+  "etb": 286948
+ },
+ "xy2": {
+  "booster": 271862,
+  "display": 271943
+ },
+ "xy1": {
+  "booster": 271861,
+  "display": 271942,
+  "etb": [
+   286955,
+   286956
+  ]
+ },
+ "me55c": {
+  "booster": 895603
+ },
+ "me1": {
+  "booster": 834829,
+  "display": 834832,
+  "etb": [
+   834830,
+   834831
+  ],
+  "bundle": 834826
+ },
+ "rsv10pt5": {
+  "booster": 824087,
+  "etb": 824089,
+  "bundle": 824108
+ },
+ "zsv10pt5": {
+  "booster": 824086,
+  "etb": 824088,
+  "bundle": 824107
+ }
+}

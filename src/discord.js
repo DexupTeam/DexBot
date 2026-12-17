@@ -1,5 +1,6 @@
 import { sleep } from './ucp.js';
 import { language } from './filter.js';
+import { formatMarket } from './market.js';
 
 const KINDS = {
   new: { label: '🆕 Nouveauté', color: 0x5865f2 },
@@ -15,7 +16,7 @@ const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 // Les titres viennent des boutiques : on neutralise la mise en forme et les mentions.
 const escape = (s) => s.replace(/([\\*_~`|>\[\]()@<])/g, '\\$1');
 
-export function embed(shop, { kind, product, variants }) {
+export function embed(shop, { kind, product, variants, market }) {
   const lang = language(product);
   return {
     title: cut(`${FLAGS[lang] ?? '❔'} ${escape(product.title)}`, 256),
@@ -24,6 +25,7 @@ export function embed(shop, { kind, product, variants }) {
     description: cut(variants.map((v) => `${v.title ? `${escape(v.title)} : ` : ''}**${price(v)}**`).join('\n'), 1000),
     footer: { text: `${KINDS[kind].label} · ${shop}` },
     thumbnail: product.image?.startsWith('https://') ? { url: product.image } : undefined,
+    fields: market ? [{ name: '📊 Marché Cardmarket', value: cut(formatMarket(market), 1024) }] : undefined,
     timestamp: new Date().toISOString(),
   };
 }

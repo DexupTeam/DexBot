@@ -49,6 +49,33 @@ le catalogue, sans garantie d'exhaustivité chez les très grosses boutiques. Ap
 premier passage, seuls les produits en stock sont relus. `queries` dans `shops.json`
 réduit les requêtes d'une boutique (Kairyu préfixe son scellé par `[SCELLE]`).
 
+## Marché
+
+Pour les produits français reconnus (extension + booster, display, ETB ou bundle), l'alerte ajoute un bloc
+« Marché » : la cote du jour, l'écart avec le prix de la boutique, la tendance sur ~30 jours, un avis
+(bon plan, prix correct, trop cher) et un pronostic.
+
+- **Sources de prix** (`src/providers/`) : aujourd'hui Cardmarket seul. Plusieurs sources se combinent en moyenne
+  pondérée, avec `MARKET_WEIGHTS=cardmarket=1,ebay=2` (poids 1 par défaut, décimales avec un point) ; le message
+  affiche alors le détail de chaque source. Une source en panne ou qui ne connaît pas le produit est ignorée.
+- **Ajouter une source** : un objet `{ id, label, refresh?(), quote({ set, kind, now }) }` qui renvoie
+  `{ price (€), low?, versions?, trend?: { pct, days }, note? }` ou `null`, puis l'ajouter à `providers` dans
+  `createMarket` (`src/market.js`). `src/providers/cardmarket.js` sert de modèle. Il n'y a pas de source eBay :
+  les ventes terminées ne sont pas dans l'API publique d'eBay, et le bot ne contourne pas ses protections.
+- **Cardmarket** : relevé public, téléchargé au plus une fois toutes les 12 h et gardé dans `data/market.json`.
+  Cote *toutes langues* d'un même produit, hors frais d'envoi. La tendance et la moyenne des ventes de Cardmarket
+  sont presque identiques, mais l'offre la plus basse est souvent 30 à 40 % sous la cote.
+- **Tendance** : lue dans l'historique des prix de Dexup (`SUPABASE_URL` et `SUPABASE_ANON_KEY`, lecture publique).
+  Sans ces réglages, l'alerte garde la cote et l'avis, sans tendance. L'historique est jeune (relevé depuis fin
+  novembre 2026) : en dessous de 7 jours de recul, aucune tendance n'est affichée.
+- **Avis et pronostic** : règles simples, seuils dans `THRESHOLDS` (`src/market.js`) et `TREND` (`src/pricing.js`).
+  Un écart absurde (−60 % ou +250 %) trahit un mauvais rapprochement et ne produit aucun avis. Indicatif, pas une prévision.
+- **Pas de comparaison** pour le japonais, le chinois, le coréen, les blisters, tripacks, coffrets et tins.
+- Les extensions et leurs produits Cardmarket sont dans `src/market-data/` ; `node scripts/build-market-map.mjs`
+  régénère `map.json` quand de nouveaux produits apparaissent.
+- `MARKET=off` coupe la fonction. `node --env-file=.env src/index.js --market "Display - Pokémon - Chaos Ascendants - ME04 - Français" 189,90`
+  affiche la comparaison sans rien envoyer sur Discord.
+
 ## Serveur (VPS)
 
 Un petit VPS sous Debian 13 suffit (Node y est assez récent). Y ajouter ta clé SSH
