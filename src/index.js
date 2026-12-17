@@ -12,6 +12,7 @@ import * as leclerc from './sites/leclerc.js';
 import * as philibert from './sites/philibert.js';
 import { isWanted, language } from './filter.js';
 import { detect } from './detect.js';
+import { blockedNotice, nextDelay, recoveredNotice } from './backoff.js';
 import { mention, post, sendAlerts } from './discord.js';
 
 const ROOT = new URL('..', import.meta.url);
@@ -54,6 +55,8 @@ async function writeState(state) {
 }
 
 const failures = new Map();
+const challenged = new Set(); // boutiques qui répondent par une vérification anti-robot
+const announced = new Set(); // boutiques dont la panne a été signalée sur Discord
 
 async function checkShop({ client, web }, state, shop) {
   const { name, domain } = shop;
@@ -97,30 +100,57 @@ async function checkShop({ client, web }, state, shop) {
   log(`${name} : ${products.length} suivis, ${inStock.length} en stock, ${result.alerts.length} alerte(s)${previous ? '' : ' (premier passage, mémorisation)'}, ${count() - before} requêtes en ${Math.round((Date.now() - started) / 1000)} s`);
 }
 
-// Renvoie false si la boutique a échoué.
-async function attempt(clients, state, shop) {
+const intervalOf = (shop) => (shop.intervalMinutes ? Math.max(shop.intervalMinutes, 2) * 60_000 : intervalMs);
+
+// Message de service sur Discord, sans mention. Renvoie false si l'envoi échoue.
+async function notify(content) {
   try {
-    await checkShop(clients, state, shop);
-    failures.delete(shop.domain);
+    await post(webhook, { ...mention('none'), content });
     return true;
-  } catch (e) {
-    const count = (failures.get(shop.domain) ?? 0) + 1;
-    failures.set(shop.domain, count);
-    log(`${shop.name} : échec ${count} (${e.message})`);
-    if (count === FAILURES_BEFORE_WARNING && !dryRun) {
-      await post(webhook, { ...mention('none'), content: `⚠️ **${shop.name}** ne répond plus depuis ${count} passages.` }).catch((err) => log(err.message));
-    }
+  } catch (err) {
+    log(err.message);
     return false;
   }
 }
 
+// Renvoie false si la boutique a échoué.
+async function attempt(clients, state, shop) {
+  try {
+    await checkShop(clients, state, shop);
+  } catch (e) {
+    const count = (failures.get(shop.domain) ?? 0) + 1;
+    failures.set(shop.domain, count);
+    const newlyBlocked = e.challenge && !challenged.has(shop.domain);
+    if (e.challenge) challenged.add(shop.domain);
+    else challenged.delete(shop.domain);
+    log(`${shop.name} : échec ${count} (${e.message})`);
+    if (!dryRun) {
+      // Un blocage anti-robot est signalé tout de suite, avec sa raison, une seule fois.
+      if (newlyBlocked) {
+        if (await notify(blockedNotice(shop.name, intervalOf(shop)))) announced.add(shop.domain);
+      } else if (count === FAILURES_BEFORE_WARNING && !e.challenge) {
+        if (await notify(`⚠️ **${shop.name}** ne répond plus depuis ${count} passages. Dernière erreur : \`${e.message}\``)) announced.add(shop.domain);
+      }
+    }
+    return false;
+  }
+  const failed = failures.get(shop.domain) ?? 0;
+  failures.delete(shop.domain);
+  challenged.delete(shop.domain);
+  // Le retour à la normale n'est annoncé que si la panne l'a été.
+  if (!dryRun && announced.has(shop.domain) && (await notify(recoveredNotice(shop.name, failed)))) announced.delete(shop.domain);
+  return true;
+}
+
 // Chaque boutique a sa propre boucle : une boutique lente ne retarde pas les autres.
 async function watch(clients, state, shop) {
-  const every = shop.intervalMinutes ? Math.max(shop.intervalMinutes, 2) * 60_000 : intervalMs;
+  const every = intervalOf(shop);
   for (;;) {
     const started = Date.now();
     await attempt(clients, state, shop);
-    await sleep(Math.max(every - (Date.now() - started), 60_000));
+    const delay = nextDelay({ every, failures: failures.get(shop.domain), challenged: challenged.has(shop.domain) });
+    if (delay > every) log(`${shop.name} : vérification anti-robot, prochain essai dans ${Math.round(delay / 60_000)} min`);
+    await sleep(Math.max(delay - (Date.now() - started), 60_000));
   }
 }
 

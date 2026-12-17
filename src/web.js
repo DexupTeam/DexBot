@@ -25,7 +25,7 @@ export function createWeb({ delayMs = 3000, fetchImpl = fetch } = {}) {
       await sleep(delayMs);
       // Une page de vérification anti-robot n'est pas contournée : la boutique est en échec.
       if (res.status === 403 || /human_verification_required|cf-mitigated|captcha-delivery/i.test(text.slice(0, 2000))) {
-        throw new Error(`${host} demande une vérification humaine`);
+        throw Object.assign(new Error(`${host} demande une vérification humaine`), { challenge: true });
       }
       return { status: res.status, text };
     }
