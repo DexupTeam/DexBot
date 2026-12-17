@@ -62,6 +62,24 @@ Pour les produits français reconnus (extension + booster, display, ETB ou bundl
   `{ price (€), low?, versions?, trend?: { pct, days }, note? }` ou `null`, puis l'ajouter à `providers` dans
   `createMarket` (`src/market.js`). `src/providers/cardmarket.js` sert de modèle. Il n'y a pas de source eBay :
   les ventes terminées ne sont pas dans l'API publique d'eBay, et le bot ne contourne pas ses protections.
+- **Calibrage** : si la cote d'une source s'écarte des prix réellement pratiqués (par exemple des ventes réussies
+  sur eBay), `scripts/calibrate.mjs` mesure l'écart et propose un coefficient :
+
+  ```
+  node --env-file=.env scripts/calibrate.mjs ventes.csv
+  ```
+
+  `ventes.csv` : une vente par ligne, prix en € **hors frais d'envoi**, un seul exemplaire (pas de lot), produits
+  français, ventes de moins de 60 jours, sans « ; » dans le titre :
+
+  ```
+  titre;prix;date
+  Display Pokémon Chaos Ascendants ME04 Français;172,50;2026-12-10
+  ```
+
+  Il faut au moins 5 ventes, et pas trop dispersées. Le coefficient se règle ensuite avec `MARKET_SCALE=cardmarket=0.92`
+  (entre 0.5 et 1.5) ; le message affiche alors la cote ajustée et la cote brute. Le coefficient est global : s'il diffère
+  d'un type de produit à l'autre (display, ETB, booster), le script le signale. Il ne corrige pas la tendance.
 - **Cardmarket** : relevé public, téléchargé au plus une fois toutes les 12 h et gardé dans `data/market.json`.
   Cote *toutes langues* d'un même produit, hors frais d'envoi. La tendance et la moyenne des ventes de Cardmarket
   sont presque identiques, mais l'offre la plus basse est souvent 30 à 40 % sous la cote.

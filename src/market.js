@@ -124,15 +124,18 @@ const POSITIONS = {
   under: '🟢 bien sous la cote', slightly: '🟢 un peu sous la cote', fair: '🟡 au prix du marché', above: '🟠 au-dessus de la cote', far: '🔴 très au-dessus de la cote',
 };
 const ARROWS = { up: '↗', down: '↘', flat: '→' };
+const coef = (n) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(n);
 
 /** Texte du bloc « Marché » d'une alerte Discord. */
 export function formatMarket(m) {
   const lines = [];
   if (m.sources.length > 1) {
-    const detail = m.sources.map((s) => `${s.label} ${eur(s.price)}${s.weight !== 1 ? ` ×${s.weight}` : ''}`).join(' · ');
+    const detail = m.sources.map((s) => `${s.label} ${eur(s.price)}${s.scale !== 1 && s.scale != null ? ` (brut ${eur(s.raw)} ×${coef(s.scale)})` : ''}${s.weight !== 1 ? ` ×${coef(s.weight)}` : ''}`).join(' · ');
     lines.push(`**Cote combinée : ${eur(m.cote)}** (${detail})`);
   } else {
-    lines.push(`**Cote ${m.sources[0]?.label ?? 'du marché'} : ${eur(m.cote)}**${m.versions > 1 ? ` (médiane de ${m.versions} versions)` : ''}${m.low ? ` · offre la plus basse ${eur(m.low)}` : ''}`);
+    const only = m.sources[0];
+    const scaled = only?.scale != null && only.scale !== 1;
+    lines.push(`**Cote ${only?.label ?? 'du marché'}${scaled ? ' ajustée' : ''} : ${eur(m.cote)}**${scaled ? ` (${eur(only.raw)} ×${coef(only.scale)})` : ''}${m.versions > 1 ? ` (médiane de ${m.versions} versions)` : ''}${m.low ? ` · offre la plus basse ${eur(m.low)}` : ''}`);
   }
   lines.push(`Boutique **${eur(m.shop)}** → **${pct(m.premium)}**, ${POSITIONS[m.position]}`);
   if (m.trend) lines.push(`Tendance : ${ARROWS[m.trend.dir]} ${pct(m.trend.pct)} sur ${m.trend.days} j`);
@@ -149,10 +152,11 @@ const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, reje
 /**
  * @param providers  sources de prix ; par défaut Cardmarket (il faut alors `cacheFile`)
  * @param weights    { cardmarket: 1, ebay: 2 } : poids des sources (1 si absent)
+ * @param scales     { cardmarket: 0.92 } : coefficient appliqué au prix d'une source (calibrage, 1 si absent)
  * @param cacheFile  URL du cache des cotes Cardmarket (écrit dans data/)
  * @param supabase   { url, key } de l'historique des prix, facultatif
  */
-export async function createMarket({ providers, weights = {}, cacheFile, supabase, fetchImpl = fetch, now = () => Date.now(), log = () => {}, dataDir = new URL('./market-data/', import.meta.url) } = {}) {
+export async function createMarket({ providers, weights = {}, scales = {}, cacheFile, supabase, fetchImpl = fetch, now = () => Date.now(), log = () => {}, dataDir = new URL('./market-data/', import.meta.url) } = {}) {
   const sets = await readJson(new URL('sets.json', dataDir));
   const sources = providers ?? [createCardmarket({ cacheFile, supabase, map: await readJson(new URL('map.json', dataDir)), fetchImpl, now, log })];
   const weightOf = (p) => weights[p.id] ?? 1;
@@ -166,6 +170,22 @@ export async function createMarket({ providers, weights = {}, cacheFile, supabas
     return set ? { set, kind } : null;
   }
 
+  /** Prix de chaque source pour ce produit, après coefficient de calibrage. Une source en panne est ignorée. */
+  async function gather(found, t) {
+    await refresh();
+    return (await Promise.all(sources.map(async (p) => {
+      try {
+        const q = await p.quote({ ...found, now: t });
+        if (!(q?.price > 0)) return null;
+        const scale = scales[p.id] ?? 1;
+        return { provider: p, ...q, raw: q.price, scale, price: Math.round(q.price * scale * 100) / 100 };
+      } catch (e) {
+        log(`Marché : ${p.label} ignoré (${e.message})`); // une source en panne ne bloque pas les autres
+        return null;
+      }
+    }))).filter(Boolean);
+  }
+
   /** Analyse d'un produit de boutique (prix en centimes d'euro) : objet « marché » ou null. */
   async function analyze(product, variants) {
     if (language(product) !== 'FR') return null;
@@ -174,15 +194,7 @@ export async function createMarket({ providers, weights = {}, cacheFile, supabas
     const prices = variants.filter((v) => v.price > 0 && (v.currency ?? 'EUR') === 'EUR').map((v) => v.price);
     if (!prices.length || Math.max(...prices) > Math.min(...prices) * 2) return null; // variantes trop différentes : ambigu
     const t = now();
-    const quotes = (await Promise.all(sources.map(async (p) => {
-      try {
-        const q = await p.quote({ ...found, now: t });
-        return q?.price > 0 ? { provider: p, ...q } : null;
-      } catch (e) {
-        log(`Marché : ${p.label} ignoré (${e.message})`); // une source en panne ne bloque pas les autres
-        return null;
-      }
-    }))).filter(Boolean);
+    const quotes = await gather(found, t);
     if (!quotes.length) return null;
     const w = quotes.map((q) => weightOf(q.provider));
     const withTrend = quotes.map((q, i) => ({ trend: q.trend, w: w[i] })).filter((x) => x.trend);
@@ -196,7 +208,7 @@ export async function createMarket({ providers, weights = {}, cacheFile, supabas
       cote: Math.round(weightedMean(quotes.map((q) => q.price), w) * 100) / 100,
       low: single?.low ?? null,
       versions: single?.versions ?? 1,
-      sources: quotes.map((q, i) => ({ label: q.provider.label, price: q.price, weight: w[i] })),
+      sources: quotes.map((q, i) => ({ label: q.provider.label, price: q.price, raw: q.raw, scale: q.scale, weight: w[i] })),
       notes: [...new Set(quotes.map((q) => q.note).filter(Boolean))],
       trend,
       age: Number.isFinite(release) ? Math.floor((t - release) / DAY) : null,
@@ -208,7 +220,13 @@ export async function createMarket({ providers, weights = {}, cacheFile, supabas
     identify,
     refresh,
     analyze,
-    sources: sources.map((p) => ({ id: p.id, label: p.label, weight: weightOf(p) })),
+    sources: sources.map((p) => ({ id: p.id, label: p.label, weight: weightOf(p), scale: scales[p.id] ?? 1 })),
+    /** Cote du marché d'un titre de produit, sans prix de boutique (sert au calibrage) : { set, kind, quotes } ou null. */
+    async quote(title) {
+      const found = identify(title);
+      const quotes = found ? await gather(found, now()) : [];
+      return quotes.length ? { ...found, quotes } : null;
+    },
     /** Ajoute `alert.market` aux alertes reconnues. Ne lève jamais : sans marché, l'alerte part comme avant. */
     async annotate(alerts, { timeoutMs = 25_000 } = {}) {
       try {

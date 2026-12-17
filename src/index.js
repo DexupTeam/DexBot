@@ -41,8 +41,12 @@ async function startMarket() {
   try {
     const { weights, ignored } = parseWeights(process.env.MARKET_WEIGHTS);
     if (ignored.length) log(`MARKET_WEIGHTS : « ${ignored.join(', ')} » ignoré (attendu : source=poids, poids > 0)`);
+    // Calibrage : MARKET_SCALE=cardmarket=0.92 (voir scripts/calibrate.mjs). Entre 0,5 et 1,5, sinon on le croit faux.
+    const scale = parseWeights(process.env.MARKET_SCALE, { min: 0.5, max: 1.5 });
+    if (scale.ignored.length) log(`MARKET_SCALE : « ${scale.ignored.join(', ')} » ignoré (attendu : source=coefficient entre 0.5 et 1.5)`);
     market = await createMarket({
       weights,
+      scales: scale.weights,
       cacheFile: new URL('data/market.json', ROOT),
       supabase: { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY },
       log,
